@@ -1,6 +1,7 @@
 '''
 Forward and backward projection methods of the volumes.
 '''
+import numpy as np
 import tomosipo as tp
 import torch
 
@@ -40,7 +41,7 @@ def fp(volume, angles):
     device = volume.device
     volume = torch.permute(volume, (1, 0, 2, 3))  # volume into [y, x, z, c]
     angles = (angles + 90) * torch.tensor(torch.pi / 180)
-    angles = util.torch_to_np(angles)
+    angles = np.atleast_1d(util.torch_to_np(angles))
 
     proj_geometry = tp.parallel(angles=angles,
                                 shape=(outplane_size, inplane_size),
@@ -102,7 +103,7 @@ def bp(sino, angles, iters=0):
     device = sino.device
     sino = torch.permute(sino, (1, 2, 0, 3))  # sino into [y, nb_angles, x, c]
     angles = (angles + 90) * torch.tensor(torch.pi / 180)
-    angles = util.torch_to_np(angles)
+    angles = np.atleast_1d(util.torch_to_np(angles))
 
     vol_geometry = tp.volume(shape=(outplane_size, inplane_size, inplane_size),
                              size=(1, 1, 1))

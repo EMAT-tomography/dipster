@@ -52,7 +52,7 @@ class ProjectionGradFunc(torch.autograd.Function):
         # Compress all the batch processing into a single fp call
         y = tomo.fp(vol, angle)               # [x, y, nb_angles, c]
         y_cut = y[:, torch.arange(y.shape[1]),
-                  torch.arange(y.shape[1]), :]  # [x, y, 1, c]
+                  torch.arange(y.shape[1]), :].unsqueeze(2)  # [x, y, 1, c]
         return y_cut
 
     @staticmethod
@@ -82,7 +82,7 @@ class ProjectionGradFunc(torch.autograd.Function):
         sino_full = torch.zeros(x, y, y, c,
                                 device=sino.device,
                                 dtype=sino.dtype)  # [x, y, nb_angles, c]
-        sino_full[:, torch.arange(y), torch.arange(y), :] = sino
+        sino_full[:, torch.arange(y), torch.arange(y), :] = sino[:, :, 0, :]
 
         return tomo.bp(sino_full, angle), None
 

@@ -34,11 +34,13 @@ def grs(angle_min = -70, angle_max = 70, N = 70):
 
     gr = (1 + np.sqrt(5)) / 2
     range_rad = np.radians(angle_max - angle_min)
-    indices = np.arange(1, N + 1)   # index starts at 1 by default
+    indices = np.arange(0, N + 1)
 
     angles = np.degrees(
         np.mod(indices * gr * range_rad, range_rad) + np.radians(angle_min)
     ).round(2)
+
+    angles[0] = 0
 
     return angles
 

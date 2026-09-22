@@ -193,6 +193,17 @@ class Solver():
                 perm_train = torch.randperm(n_train)
                 shuffled_frame_train = frame_idx_train[perm_train]
 
+            _N_ie = self.params.intval_per_epoch
+            _K = min(int(_N_ie), n_train_batch) if (_N_ie and _N_ie > 0) else 0
+            if _K <= 0:
+                self._intval_bidx = set()
+            elif _K == 1:
+                self._intval_bidx = {0}
+            else:
+                self._intval_bidx = set(
+                    round(i * (n_train_batch - 1) / (_K - 1))
+                    for i in range(_K))
+
             for batch_idx in range(n_train_batch):
                 self.optimizer.zero_grad()
 
@@ -229,9 +240,6 @@ class Solver():
                 tv = L.total_variation(tv_array)
 
                 # Backpropogate and update weights
-                if self._affine_active:
-                    logging.debug('data_1d_rec: %s', data_1d_rec.size())
-                    logging.debug('data_1d_ref: %s', data_1d_ref.size())
                 total_loss = (self.loss_fn(data_1d_rec, data_1d_ref) / self.params.batch_size +
                               (tv * self.params.noise_regularizer) +
                               (self._affine_active * self.params.affine_regularizer * self.affine.identity_penalty()))  # 0 if not active
@@ -244,7 +252,7 @@ class Solver():
 
                 ## Intermediate evaluation of the model
                 intval_loss = None
-                if self.params.intval_eval and self.step % self.params.intval_step == 0:
+                if self.params.intval_eval and batch_idx in self._intval_bidx:
                     intval_loss = self._int_validation(ts, self.params.intval_duration)
                     self.results._update_values('intval', loss=[self.step, intval_loss], time=[self.step, time.time()-self.results.start])
                     
@@ -301,9 +309,8 @@ class Solver():
             title = 'tiltseries'
 
         for i in range(self.params.proj_size):
-            val = tomo.fp(self.reconstruct_slices(ts.angles[idx].squeeze(), i, ts.times[idx].squeeze()), ts.angles[idx].squeeze()).squeeze()
+            val = tomo.fp(self.reconstruct_slices(ts.angles[idx], i, ts.times[idx]), ts.angles[idx]).squeeze()
             rec[:, i] = util.torch_to_np(val)
-        # ref = ts.data[:, :, idx, :][:, :, 0, 0].squeeze()
         ref = ts.data[:, :, idx, 0]
 
         # Get metrics and log results on projections
@@ -375,7 +382,7 @@ class Solver():
         val_psnr = []
         for i, val_i in enumerate(self.val_indices):
             for proj_i in range(self.params.proj_size):
-                val = tomo.fp(self.reconstruct_slices(ts.angles[val_i].squeeze(), proj_i, ts.times[val_i].squeeze()), ts.angles[val_i].squeeze()).squeeze()
+                val = tomo.fp(self.reconstruct_slices(ts.angles[val_i], proj_i, ts.times[val_i]), ts.angles[val_i]).squeeze()
                 rec[i, :, proj_i] = val
             metrics = self.results.quantify(util.torch_to_np(self.affine.warp(rec[i], i).squeeze()), ref[i])
             val_ssim += [metrics['SSIM'],]
