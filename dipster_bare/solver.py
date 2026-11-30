@@ -114,12 +114,18 @@ class Solver():
         ###  - - Definition of the training and validation set - -
         assert 0.0 < self.params.training_split <= 1.0, "self.params.training_split must be between 0 and 1"
         all_frames = torch.arange(self.params.frames, device=self.params.dev)
-        shuffled_indices = torch.randperm(len(all_frames), device=self.params.dev)
-
-        n_train = int(len(shuffled_indices) * self.params.training_split)
-        # n_val = (self.params.frames - n_train)
-        self.train_indices = shuffled_indices[:n_train]
-        self.val_indices = shuffled_indices[n_train:]
+        if train_frames is not None:
+            # Explicit split (e.g. Optuna tuning): all other frames are used for validation
+            self.train_indices = torch.as_tensor(np.asarray(train_frames), dtype=torch.long, device=self.params.dev)
+            is_val = torch.ones(self.params.frames, dtype=torch.bool, device=self.params.dev)
+            is_val[self.train_indices] = False
+            self.val_indices = all_frames[is_val]
+        else:
+            shuffled_indices = torch.randperm(len(all_frames), device=self.params.dev)
+            n_split = int(len(shuffled_indices) * self.params.training_split)
+            self.train_indices = shuffled_indices[:n_split]
+            self.val_indices = shuffled_indices[n_split:]
+        n_train = len(self.train_indices)
 
         logging.debug('train size: %s', n_train)
         logging.debug('train index: %s', self.train_indices)
@@ -261,6 +267,10 @@ class Solver():
 
                 self.optimizer.step()
                 self.step += 1
+
+                # External evaluation hook every save_period steps (Optuna reporting / pruning)
+                if eval_callback is not None and self.step % self.params.save_period == 0:
+                    eval_callback(self.step)
 
             self._validation(ts, epoch_idx)
 
@@ -485,16 +495,15 @@ class Solver():
 
         if mode == 'min':
             best_score_idx = np.argmin(values_arr[:, 1], axis=0)
-            best_score = values_arr[best_score_idx]
-            if values_arr[-1, 1] == best_score[1]:
-                torch.save(self.state_dict(), path)
         elif mode == 'max':
             best_score_idx = np.argmax(values_arr[:, 1], axis=0)
-            best_score = values_arr[best_score_idx]
-            if values_arr[-1, 1] == best_score[1]:
-                torch.save(self.state_dict(), path)
         else:
             raise ValueError("Save_model mode is not 'min' or 'max'")
+        best_score = values_arr[best_score_idx]
+
+        # No checkpoint files are written during hyperparameter tuning
+        if values_arr[-1, 1] == best_score[1] and not getattr(self.params, 'hypertrain', False):
+            torch.save(self.state_dict(), path)
 
         if return_score:
             return best_score

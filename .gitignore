@@ -2,3 +2,13 @@
 /data/
 /dipster_bare.egg-info/
 /notebooks_private/
+/notebooks/results/
+
+# Python / Jupyter artefacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Training outputs (W&B logs, checkpoints)
+wandb/
+*.dip.pkl

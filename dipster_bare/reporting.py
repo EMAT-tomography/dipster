@@ -16,7 +16,8 @@ class Report():
         if not params.hypertrain:
             os.environ["WANDB_DIR"] = params.wandb_local_dir
             run = wandb.init(project=params.wandb_project)
-            self.name = run.name
+            # Offline runs only get a name when synced to the server (run.name is None)
+            self.name = run.name or run.id
             self._log = {}
 
         else:

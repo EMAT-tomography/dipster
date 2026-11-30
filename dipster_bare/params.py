@@ -40,12 +40,12 @@ class Params():
             self.intval_eval: bool = True
             self.intval_step: int = 512
             self.intval_duration: int = 64
-            self.mapnet_freeze_epoch = None   # step to freeze MappingNet weights; None => never
+            self.mapnet_freeze_epoch = None   # epoch from which MappingNet weights are frozen; None => never
             # self.step_size: int = 2000
             # self.max_steps: int = 2000
 
             # Affine forward-model correction (per-frame 2x3 affine; off by default)
-            self.affine_start_epoch = None       # step to switch the affine on; None => never
+            self.affine_start_epoch = None       # epoch from which the affine correction is on; None => never
             self.affine_lr: float = 1e-3        # lr for the affine param group
             self.affine_regularizer: float = 1.0  # weight on identity_penalty()
 
