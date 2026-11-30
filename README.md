@@ -21,7 +21,7 @@ The network takes in a 3-coordinates $(t_i, y_k, \theta_i)$ manifold, encodes it
 
 ## 1. Installation
 
-Requirements: an NVIDIA GPU with a recent driver (DIP-STER runs on CUDA device 0), [conda](https://docs.conda.io/en/latest/miniconda.html) and [git](https://git-scm.com/) (needed by pip to fetch tomosipo). Tested with Python 3.12 on Windows 11 (RTX 5090, CUDA 13.0).
+Requirements: an NVIDIA GPU with a recent driver (DIP-STER runs on CUDA device 0), [conda](https://docs.conda.io/en/latest/miniconda.html) and [git](https://git-scm.com/). Tested with Python 3.12 on Windows 11 (RTX 5090, CUDA 13.0).
 
 ```bash
 # 1. Create a conda environment (Python >= 3.10, 3.12 recommended)
