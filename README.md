@@ -41,8 +41,6 @@ pip install -e ".[notebooks]"
 python -c "import torch, astra; print(torch.cuda.is_available(), astra.use_cuda())"
 ```
 
-If you only need the library (no notebooks), `pip install git+https://github.com/EMAT-tomography/dipster.git` replaces step 3.
-
 **Weights & Biases.** Training logs metrics and images to [W&B](https://wandb.ai). Run `wandb login` once, or set the environment variable `WANDB_MODE=offline` (logs locally, upload later with `wandb sync`) or `WANDB_MODE=disabled` to train without an account.
 
 **Windows.** `torch.compile` (`compile_net = True`, used in `Train_Hypertune.ipynb`) needs [Triton](https://github.com/triton-lang/triton), which PyTorch does not install on Windows. Set `compile_net = False` there, or install a [Windows build](https://github.com/triton-lang/triton-windows) of Triton.
