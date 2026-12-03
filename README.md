@@ -19,6 +19,14 @@ The network takes in a 3-coordinates $(t_i, y_k, \theta_i)$ manifold, encodes it
     <img src="Images/DIPSTER.png" width="500">
 </p>
 
+After training, the network holds an implicit neural representation of a 4D (time + 3D space) series. This representation can be queried at coordinates to produce time-dependent orthoslices whose $y$-stacking generates voxelated series.
+
+<p align="center">
+    <img src="Images/Series.png" width="500">
+</p>
+
+While any coordinates can be passed, we advise using $(t_i, y_k, \theta = 0°)$ where $t_i$ and $y_k$ are acquisition times and positions along the rotation axis, respectively. Motivation for keeping $\theta = 0°$ for inference is presented in the [paper](https://arxiv.org/abs/2603.29462).
+
 ## 1. Installation
 
 Requirements: an NVIDIA GPU with a recent driver (DIP-STER runs on CUDA device 0), [conda](https://docs.conda.io/en/latest/miniconda.html) and [git](https://git-scm.com/). Tested with Python 3.12 on Windows 11 (RTX 5090, CUDA 13.0).
