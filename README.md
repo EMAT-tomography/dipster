@@ -22,7 +22,7 @@ The network takes in a 3-coordinates $(t_i, y_k, \theta_i)$ manifold, encodes it
 After training, the network holds an implicit neural representation of a 4D (time + 3D space) series. This representation can be queried at coordinates to produce time-dependent orthoslices whose $y$-stacking generates voxelated series.
 
 <p align="center">
-    <img src="Images/Series.png" width="500">
+    <img src="Images/Series.png" width="700">
 </p>
 
 While any coordinates can be passed, we advise using $(t_i, y_k, \theta = 0°)$ where $t_i$ and $y_k$ are acquisition times and positions along the rotation axis, respectively. Motivation for keeping $\theta = 0°$ for inference is presented in the [paper](https://arxiv.org/abs/2603.29462).
